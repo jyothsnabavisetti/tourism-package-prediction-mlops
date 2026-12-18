@@ -1,0 +1,59 @@
+name: Tourism Package Prediction CI-CD Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "week_3_tourism/deployment/tourism_model.joblib"
+      - "week_3_tourism/deployment/model_metadata.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  data-preparation:
+    name: Data Registration and Preparation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install pandas scikit-learn
+      - name: Register and validate dataset
+        run: python week_3_tourism/model_building/data_register.py
+      - name: Prepare train and test data
+        run: python week_3_tourism/model_building/prep.py
+      - name: Upload prepared data artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tourism-data-splits
+          path: artifacts/*.csv
+
+  model-training:
+    name: Model Training and Experiment Tracking
+    needs: data-preparation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install pandas numpy scikit-learn joblib mlflow
+      - name: Download prepared data artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tourism-data-splits
+          path: artifacts
+      - name: Train, tune, evaluate and save model
+        run: python week_3_tourism/model_building/train.py
+      - name: Commit trained model and metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add week_3_tourism/deployment/tourism_model.joblib week_3_tourism/deployment/model_metadata.json
+          git diff --cached --quiet || git commit -m "Update trained tourism model"
+          git push
