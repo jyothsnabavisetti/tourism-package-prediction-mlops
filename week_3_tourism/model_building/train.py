@@ -30,14 +30,10 @@ param_grid = {
     "model__min_samples_leaf": [1, 2]
 }
 # Allow filesystem tracking with MLflow 3.0.1
-os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
-
-# Configure MLflow to use SQLite instead of the deprecated file store
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_experiment("Tourism_Package_Prediction_CI")
 search = GridSearchCV(pipeline, param_grid, scoring="f1", cv=3, n_jobs=-1)
 search.fit(Xtrain, ytrain)
-print("Best CV F1:", search.best_score_)
 model = search.best_estimator_
 pred = model.predict(Xtest)
 prob = model.predict_proba(Xtest)[:, 1]
