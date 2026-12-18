@@ -55,8 +55,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mlflow-tracking-records
-          path: mlruns/
+          name: mlflow-tracking-database
+          path: mlflow.db
           if-no-files-found: warn
       - name: Commit trained model and metadata
         run: |
