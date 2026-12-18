@@ -37,6 +37,7 @@ mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_experiment("Tourism_Package_Prediction_CI")
 search = GridSearchCV(pipeline, param_grid, scoring="f1", cv=3, n_jobs=-1)
 search.fit(Xtrain, ytrain)
+print("Best CV F1:", search.best_score_)
 model = search.best_estimator_
 pred = model.predict(Xtest)
 prob = model.predict_proba(Xtest)[:, 1]
