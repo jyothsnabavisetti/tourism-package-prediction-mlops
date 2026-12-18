@@ -31,7 +31,9 @@ param_grid = {
 }
 # Allow filesystem tracking with MLflow 3.0.1
 os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
-mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "file:./mlruns"))
+
+# Configure MLflow to use SQLite instead of the deprecated file store
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_experiment("Tourism_Package_Prediction_CI")
 search = GridSearchCV(pipeline, param_grid, scoring="f1", cv=3, n_jobs=-1)
 search.fit(Xtrain, ytrain)
