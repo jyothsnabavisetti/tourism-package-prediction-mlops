@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dependencies
-        run: pip install pandas scikit-learn
+      - name: Install preparation dependencies
+        run: pip install pandas==2.2.2 scikit-learn==1.6.1
       - name: Register and validate dataset
         run: python week_3_tourism/model_building/data_register.py
       - name: Prepare train and test data
@@ -31,9 +31,10 @@ jobs:
         with:
           name: tourism-data-splits
           path: artifacts/*.csv
+          if-no-files-found: error
 
   model-training:
-    name: Model Training and Experiment Tracking
+    name: Model Training, MLflow Tracking and Deployment Artifact
     needs: data-preparation
     runs-on: ubuntu-latest
     steps:
@@ -41,8 +42,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dependencies
-        run: pip install pandas numpy scikit-learn joblib mlflow
+      - name: Install training dependencies
+        run: pip install pandas==2.2.2 numpy==2.0.2 scikit-learn==1.6.1 joblib==1.4.2 mlflow==3.0.1
       - name: Download prepared data artifact
         uses: actions/download-artifact@v4
         with:
@@ -50,6 +51,13 @@ jobs:
           path: artifacts
       - name: Train, tune, evaluate and save model
         run: python week_3_tourism/model_building/train.py
+      - name: Upload MLflow tracking records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-tracking-records
+          path: mlruns/
+          if-no-files-found: warn
       - name: Commit trained model and metadata
         run: |
           git config user.name "github-actions[bot]"
